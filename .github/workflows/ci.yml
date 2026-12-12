@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  http-compatibility:
+    name: PHP 8.5 / Symfony HTTP ${{ matrix.symfony }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        symfony: ['6.4', '7.4', '8.1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, json, mysqli, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict --no-interaction
+      - name: Install dependencies
+        run: >-
+          composer update
+          --with "symfony/http-foundation:${{ matrix.symfony }}.*"
+          --with "symfony/http-kernel:${{ matrix.symfony }}.*"
+          --no-interaction --no-progress --prefer-dist
+      - name: Verify selected HTTP components and wrapper
+        run: |
+          for package in symfony/http-foundation symfony/http-kernel; do
+            composer show "$package" --format=json | php -r '$v = json_decode(stream_get_contents(STDIN), true)["versions"][0]; if (!str_starts_with(ltrim($v, "v"), $argv[1] . ".")) { fwrite(STDERR, "Unexpected version: $v\n"); exit(1); } echo "$v\n";' '${{ matrix.symfony }}'
+          done
+          php -r 'require "vendor/autoload.php"; exit(class_exists("Nip\\Http\\Request\\PsrRequest") ? 0 : 1);'
+      - run: composer dump-autoload --optimize --strict-psr --no-interaction
+      - run: composer dump-autoload --optimize --classmap-authoritative --no-interaction
+      - run: composer test
+      - run: composer dump-autoload --no-interaction
+      - name: Audit dependencies
+        run: composer audit --no-interaction --abandoned=report
+
+  quality:
+    name: Existing repository-wide quality checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, json, mysqli, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: composer analyse
+      - if: ${{ always() }}
+        run: composer cs:check

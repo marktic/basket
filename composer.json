@@ -15,27 +15,34 @@
     "php": ">=8.0",
     "ext-json": "*",
     "bytic/actions": "dev-main||^1.0",
-    "bytic/form": "^1.0 || ^2.0",
     "bytic/event-dispatcher": "^1.0||^2.0",
+    "bytic/form": "^1.0 || ^2.0",
     "bytic/migrations": "~0.12",
     "bytic/orm": "^1.0 || ^2.0",
     "bytic/orm-behaviors": "^1.0 || ^2.0",
     "bytic/orm-filters": "^1.0 || ^2.0",
     "bytic/package-base": "^1.0",
-    "bytic/translation": "^1.0 || ^2.0"
+    "bytic/translation": "^1.0 || ^2.0",
+    "symfony/http-foundation": ">=2.8 <9.0"
   },
   "require-dev": {
     "bytic/phpqatools": "^1.0",
+    "marktic/pricing": "dev-main||^1.0||^2.0",
     "paytic/payments": "^1.0||^2.0",
-    "paytic/payments-gateways": "^1.0||^2.0",
-    "marktic/pricing": "dev-main||^1.0||^2.0"
+    "paytic/payments-gateways": "^1.0||^2.0"
+  },
+  "suggest": {
+    "bytic/http": "Use version 2.0.9 or later for the PSR request wrapper integration."
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
   "autoload": {
     "psr-4": {
       "Marktic\\Basket\\": "src/"
-    }
+    },
+    "classmap": [
+      "legacy/"
+    ]
   },
   "autoload-dev": {
     "psr-4": {
@@ -44,6 +51,7 @@
     }
   },
   "config": {
+    "sort-packages": true,
     "allow-plugins": {
       "phpstan/extension-installer": true,
       "ergebnis/composer-normalize": true,
@@ -51,5 +59,11 @@
       "bytic/phpqatools": true,
       "php-http/discovery": true
     }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "analyse": "phpstan analyse --no-progress",
+    "cs:check": "php-cs-fixer fix --dry-run --diff",
+    "cs:fix": "php-cs-fixer fix"
   }
 }
