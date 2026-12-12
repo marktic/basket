@@ -6,6 +6,7 @@ namespace Marktic\Basket\Bundle\Frontend\Controllers\Behaviours;
 
 use Marktic\Basket\Carts\Actions\FindOrInitCurrentCart;
 use Marktic\Basket\Carts\Models\Cart;
+use Nip\Http\Request\PsrRequest;
 
 trait HasCartControllerTrait
 {
@@ -21,8 +22,11 @@ trait HasCartControllerTrait
 
     protected function generateCart(): Cart
     {
-        return FindOrInitCurrentCart
-            ::forRequest($this->getRequest())
-            ->fetch();
+        $request = $this->getRequest();
+        if ($request instanceof PsrRequest) {
+            $request = $request->getSymfonyRequest();
+        }
+
+        return FindOrInitCurrentCart::forRequest($request)->fetch();
     }
 }

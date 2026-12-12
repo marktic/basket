@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Basket\Tests\Utility;
 
-use Marktic\Basket\Cart\Models\Carts;
+use Marktic\Basket\Carts\Models\Carts;
 use Marktic\Basket\Tests\AbstractTest;
 use Marktic\Basket\Utility\BasketModels;
 use Nip\Records\Locator\ModelLocator;
